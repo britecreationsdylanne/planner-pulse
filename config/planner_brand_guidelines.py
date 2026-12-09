@@ -151,7 +151,7 @@ BRAND_GUIDELINES = {
 BRAND_VOICE = {
     "tone": "Professional but warm, informative, approachable",
     "style": "Clear, concise, helpful",
-    "perspective": "We help venue professionals succeed",
+    "perspective": "We help wedding planners succeed. Always write from the wedding planner's point of view, never the venue owner's",
     "avoid": [
         "Overly salesy language",
         "Jargon without explanation",
@@ -168,9 +168,9 @@ NEWSLETTER_GUIDELINES = {
             "structure": [
                 "The Short Version: [one sentence summary]",
                 "What's Happening: [2-3 paragraphs]",
-                "Why It Matters for Venues: [practical takeaway]"
+                "Why It Matters for Planners: [practical takeaway]"
             ],
-            "tone": "Informative, newsworthy, relevant to venues"
+            "tone": "Informative, newsworthy, relevant to wedding planners"
         },
         "tip": {
             "structure": [

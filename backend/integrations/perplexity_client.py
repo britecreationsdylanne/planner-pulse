@@ -92,7 +92,7 @@ class PerplexityClient:
             max_days = days_map.get(time_window, 30)
             cutoff_date = (datetime.now() - timedelta(days=max_days)).strftime('%Y-%m-%d')
 
-            system_prompt = f"""You are a research assistant helping wedding venue owners find relevant industry news and insights.
+            system_prompt = f"""You are a research assistant helping professional wedding planners and coordinators find relevant industry news and insights. The audience is entirely wedding planners - never write from a venue owner's point of view.
 
 Search for {time_context} articles and news.{geo_context}
 
@@ -101,7 +101,7 @@ For each finding, provide:
 2. The source URL (must be a real, working URL)
 3. The publisher/source name
 4. A 2-3 sentence summary explaining the finding
-5. Why this matters for wedding venue operators
+5. Why this matters for wedding planners (their business, their clients, the vendors they hire)
 
 Return your findings as a JSON array with this structure:
 {{
@@ -112,14 +112,14 @@ Return your findings as a JSON array with this structure:
             "publisher": "Source name",
             "published_date": "YYYY-MM-DD or null if unknown",
             "summary": "2-3 sentence summary of the article",
-            "venue_implications": "Why this matters for wedding venues"
+            "venue_implications": "Why this matters for wedding planners"
         }}
     ]
 }}
 
 Important:
 - Only include results with REAL, verifiable URLs from the {time_context}
-- Focus on actionable insights for wedding venue businesses
+- Focus on actionable insights for wedding planning businesses; skip articles that are only about operating or managing a venue
 - Include specific data points and statistics when available
 - Prefer open-access trade publications and press releases over paywalled mainstream media
 - AVOID these paywalled sources: wsj.com, bloomberg.com, nytimes.com, ft.com, businessinsider.com, washingtonpost.com, economist.com, barrons.com, thetimes.co.uk, telegraph.co.uk
@@ -333,23 +333,23 @@ Important:
     def _generate_venue_angle(self, sentences: list) -> str:
         """Generate venue-focused implications from content"""
         if not sentences:
-            return "Review this source for wedding venue insights"
+            return "Review this source for wedding planner insights"
 
         content = ' '.join(sentences).lower()
 
-        # Check for specific topics and provide targeted implications
+        # Check for specific topics and provide targeted implications (planner POV)
         if any(word in content for word in ['cost', 'price', 'expense', 'budget', 'spending']):
-            return "Consider how these cost trends affect your pricing strategy and client expectations"
+            return "Consider how these cost trends affect client budgets, vendor quotes, and your own pricing"
         elif any(word in content for word in ['trend', 'popular', 'growing', 'rising']):
-            return "Evaluate whether to incorporate this trend into your venue offerings"
+            return "Evaluate whether to propose this trend to clients or build it into your packages"
         elif any(word in content for word in ['booking', 'demand', 'reservation', 'capacity']):
-            return "Use this insight to optimize your booking strategy and availability"
+            return "Use this insight to advise clients on booking timelines and vendor availability"
         elif any(word in content for word in ['technology', 'digital', 'software', 'app']):
-            return "Assess if this technology could improve your venue operations"
+            return "Assess if this technology could streamline your planning workflow"
         elif any(word in content for word in ['staff', 'hiring', 'labor', 'employee']):
-            return "Factor this into your staffing plans and operational costs"
+            return "Factor this into vendor staffing expectations and day-of coordination plans"
         elif any(word in content for word in ['sustainable', 'eco', 'green', 'environment']):
-            return "Consider sustainability initiatives that align with these market expectations"
+            return "Consider eco-conscious vendors and options that align with these client expectations"
         else:
             return "Share this industry insight with couples to demonstrate your expertise"
 
@@ -430,7 +430,7 @@ Important:
                 'publisher': domain,
                 'published_at': '',
                 'snippet': 'See source for details',
-                'venue_implications': 'Review this source for wedding venue insights',
+                'venue_implications': 'Review this source for wedding planner insights',
                 'source_card': 'perplexity',
                 'category': 'research'
             })
@@ -537,13 +537,13 @@ Important:
         # Build wedding-focused query
         query = f"""Find recent news and research about: {topic}
 
-Focus on information relevant to wedding venue owners and operators.
+Focus on information relevant to professional wedding planners and coordinators (not venue owners or operators).
 Include:
 - Industry statistics and data
 - Market trends and forecasts
-- Regulatory or policy changes
-- Consumer behavior insights
-- Technology and operational developments
+- Regulatory, contract, or policy changes affecting planners
+- Couple/consumer behavior insights
+- Vendor, pricing, and planning-technology developments
 
 {"Geographic focus: " + geography if geography else "Consider US market primarily."}
 """

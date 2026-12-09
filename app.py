@@ -618,13 +618,13 @@ Write 2-3 sentences capturing the core news and its significance.
 Provide bullet points with specific statistics, dates, percentages, and quoted facts from the article.
 
 3. INDUSTRY CONTEXT
-Write 1 paragraph explaining why this matters in the broader wedding/venue industry landscape.
+Write 1 paragraph explaining why this matters in the broader wedding industry landscape.
 
-4. VENUE IMPACT
-Write 1 paragraph on specific implications for venue owners - how does this affect their business?
+4. PLANNER IMPACT
+Write 1 paragraph on specific implications for wedding planners and coordinators - how does this affect their planning business, their clients (couples), and the vendors they work with? Write from the planner's point of view, never the venue owner's. If the story is about venues, frame it as what planners need to know when sourcing, booking, or advising clients on venues.
 
 5. ACTIONABLE INSIGHTS
-Provide 2-3 bullet points on what venues should do or consider based on this news.
+Provide 2-3 bullet points on what wedding planners should do or consider based on this news.
 
 6. SOURCE
 {news_topic.get('url', 'N/A')} ({news_topic.get('publisher', 'Unknown')})
@@ -659,7 +659,7 @@ Write 1-2 sentences summarizing the main tip/advice.
 Provide bullet points explaining why this works - include any data or examples.
 
 3. IMPLEMENTATION STEPS
-Provide 2-3 actionable bullets on how venues can apply this tip immediately.
+Provide 2-3 actionable bullets on how wedding planners and coordinators can apply this tip immediately in their planning business or with their clients. Write from the planner's point of view, never the venue owner's.
 
 4. SOURCE
 {tip_topic.get('url', 'N/A')} ({tip_topic.get('publisher', 'Unknown')})
@@ -693,8 +693,8 @@ Write 1-2 sentences describing what this trend is and why it's emerging now.
 2. MARKET SIGNALS
 Provide bullet points with data/examples proving this is a real trend - statistics, industry examples, expert quotes.
 
-3. VENUE OPPORTUNITY
-Provide 2-3 actionable bullets on how venues can capitalize on this trend.
+3. PLANNER OPPORTUNITY
+Provide 2-3 actionable bullets on how wedding planners and coordinators can capitalize on this trend - what to propose to clients, which vendors to line up, how to package or price it. Write from the planner's point of view, never the venue owner's.
 
 4. SOURCE
 {trend_topic.get('url', 'N/A')} ({trend_topic.get('publisher', 'Unknown')})
@@ -880,9 +880,9 @@ SUBTITLE: [your subtitle]"""
                         tip_subtitle = line.replace('SUBTITLE:', '').strip().replace('"', '').replace("'", "")
 
                 if not tip_title:
-                    tip_title = "Expert Venue Advice"
+                    tip_title = "Expert Planner Advice"
                 if not tip_subtitle:
-                    tip_subtitle = "Actionable insights for your venue."
+                    tip_subtitle = "Actionable insights for your planning business."
 
                 tip_style_guide = get_style_guide_for_prompt('tip')
 
@@ -1347,21 +1347,21 @@ Article Content: "{content[:400]}..."
 Season: {season.capitalize()}
 
 CRITICAL: The image must VISUALLY show what the article is about. Examples:
-- Article about "Virtual Tours" or "40% More Inquiries from Virtual Tours" → Show screens/tablets displaying venue tours, or 360-degree camera setup
+- Article about "Client Consultations" → Show a planner's desk with mood boards, fabric swatches, an open planning binder
 - Article about "Video Marketing" or "1200% More Shares with Video" → Show video recording equipment, cameras on tripods, screens displaying video content
-- Article about "Lighting" → Show dramatic venue lighting, chandeliers, uplighting
-- Article about "Outdoor Venues" → Show outdoor ceremony/reception space
-- Article about "Pricing" → Show elegant tiered packages display, pricing menu boards
-- Article about "Sustainability" → Show eco-friendly venue details, greenery, natural elements
+- Article about "Timelines" or "Day-Of Coordination" → Show a clipboard with a run-of-show, headset, and a styled reception being set up
+- Article about "Vendor Relationships" → Show florals, rentals, and place settings being arranged for an event
+- Article about "Pricing" or "Budgets" → Show an elegant planning workspace with budget worksheets, calculator, and proposal folders
+- Article about "Sustainability" → Show eco-friendly wedding details, greenery, natural elements
 
 IMPORTANT: If the title contains statistics or percentages (like "40%", "70%", "1200%"), visually represent the technology or concept being measured through screens, cameras, displays, tablets, tech equipment, or elegant data visualizations.
 
-YOUR TASK: Create a prompt that shows the SPECIFIC topic from "{title}" visually in a wedding venue context.
+YOUR TASK: Create a prompt that shows the SPECIFIC topic from "{title}" visually in a wedding planning context. The audience is wedding planners, not venue owners.
 
 REQUIREMENTS:
-- Subject: Must VISUALLY represent "{title[:60]}" - not just a generic venue!
-- Setting: Wedding venue interior/exterior that relates to the article topic
-- Style: Professional architectural/venue photography, magazine quality
+- Subject: Must VISUALLY represent "{title[:60]}" - not just a generic wedding scene!
+- Setting: A wedding planner's world that relates to the article topic - styled ceremony/reception details, tablescapes, florals, a planning workspace, or event setup
+- Style: Professional editorial wedding photography, magazine quality
 - Season: The image MUST clearly reflect {season}. Incorporate {season} elements ({seasonal_hint}). {season_negatives}
 - Quality: High-end, luxury, well-lit, sharp detail
 - NO: Text overlays, people's faces, generic spaces
@@ -1386,20 +1386,20 @@ Return ONLY the image generation prompt (under 35 words). Make it SPECIFIC to th
                     print(f"    [CLAUDE FAILED] Using fallback: {e}")
                     # Fallback to a generic but themed prompt
                     section_styles = {
-                        'news': 'modern wedding venue interior with elegant decor and natural lighting',
-                        'tip': 'intimate wedding venue detail with personalized touches and warm atmosphere',
+                        'news': 'elegant styled wedding reception with refined decor and natural lighting',
+                        'tip': 'wedding planner workspace with mood boards, swatches and planning binder, warm atmosphere',
                         'trend': 'stylish seasonal wedding decor with trendy color palette and floral arrangements'
                     }
-                    prompt = section_styles.get(section_name, f"Professional wedding venue related to {title[:40]}")
+                    prompt = section_styles.get(section_name, f"Professional wedding planning scene related to {title[:40]}")
             else:
                 print(f"    [WARNING] Claude not available, using fallback prompt")
                 # Fallback to a generic but themed prompt
                 section_styles = {
-                    'news': 'modern wedding venue interior with elegant decor and natural lighting',
-                    'tip': 'intimate wedding venue detail with personalized touches and warm atmosphere',
+                    'news': 'elegant styled wedding reception with refined decor and natural lighting',
+                    'tip': 'wedding planner workspace with mood boards, swatches and planning binder, warm atmosphere',
                     'trend': 'stylish seasonal wedding decor with trendy color palette and floral arrangements'
                 }
-                prompt = section_styles.get(section_name, f"Professional wedding venue related to {title[:40]}")
+                prompt = section_styles.get(section_name, f"Professional wedding planning scene related to {title[:40]}")
 
             # Bake the season directly into the FINAL prompt the image model receives.
             # Claude's short prompt often drops the season, and gpt-image-2.6-sunburst defaults to
@@ -1545,7 +1545,7 @@ Return ONLY 5 subject lines, numbered 1-5, one per line. No other text."""
         # Ensure we have exactly 5
         subject_lines = subject_lines[:5]
         while len(subject_lines) < 5:
-            subject_lines.append(f"Wedding Venue Insights: {month.capitalize()} Newsletter")
+            subject_lines.append(f"Wedding Planner Insights: {month.capitalize()} Newsletter")
 
         print(f"[API] Generated {len(subject_lines)} subject lines")
         for idx, subject in enumerate(subject_lines, 1):
@@ -1872,7 +1872,7 @@ def search_memes():
             'december': 'holiday wedding funny meme'
         }
 
-        search_query = month_queries.get(month.lower(), 'wedding venue funny meme')
+        search_query = month_queries.get(month.lower(), 'wedding planner funny meme')
 
         # Use Brave Search API for image search
         try:
@@ -2067,7 +2067,7 @@ def generate_meme():
                 'december': 'holiday season weddings'
             }
 
-            theme = month_themes.get(month.lower(), 'wedding venue business')
+            theme = month_themes.get(month.lower(), 'wedding planning business')
 
             # Use ChatGPT to create a fun meme prompt
             prompt_request = f"""Create a detailed text-to-image prompt (max 20 words) for a funny, relatable wedding industry meme about {theme}.
@@ -2076,7 +2076,7 @@ Requirements:
 - Funny and relatable to wedding professionals
 - Visual scene that tells a joke without needing text
 - Professional but humorous
-- Something wedding venue owners would laugh at and share
+- Something wedding planners and coordinators would laugh at and share
 - No actual text/words in the image
 
 Return ONLY the image prompt, nothing else."""
@@ -2092,7 +2092,7 @@ Return ONLY the image prompt, nothing else."""
             except Exception as e:
                 print(f"    ChatGPT failed, using fallback: {e}")
                 # Fallback to simple theme-based prompt
-                prompt = f"Humorous wedding venue scene about {theme}, funny and relatable to wedding professionals"
+                prompt = f"Humorous wedding planner scene about {theme}, funny and relatable to wedding planners"
 
         # If text overlay wasn't provided, generate fallback
         if not text_overlay_top and not text_overlay_bottom:
@@ -2664,7 +2664,7 @@ def check_brand_guidelines():
 
         # Build comprehensive brand guidelines prompt
         brand_check_prompt = f"""
-        You are a brand consistency checker for a wedding venue newsletter using BriteCo's Editorial Style Guide.
+        You are a brand consistency checker for a wedding planner newsletter (audience: professional wedding planners and coordinators) using BriteCo's Editorial Style Guide.
 
         BRAND GUIDELINES TO CHECK:
 
@@ -2780,7 +2780,7 @@ def send_test_email():
             try:
                 # Create message
                 msg = MIMEMultipart('alternative')
-                msg['Subject'] = 'Test Newsletter - Venue Voice'
+                msg['Subject'] = 'Test Newsletter - Planner Pulse'
                 msg['From'] = smtp_user
                 msg['To'] = email
 
@@ -3233,7 +3233,7 @@ def search_sources_v2():
     """
     try:
         data = request.json
-        query = data.get('query', 'wedding venue trends')
+        query = data.get('query', 'wedding planner trends')
         source_packs = data.get('source_packs', ['wedding'])  # wedding, hospitality, business
         time_window = data.get('time_window', '30d')
         exclude_urls = data.get('exclude_urls', [])
@@ -3280,25 +3280,29 @@ def search_sources_v2():
                 f"""Search for: ({site_query}) {query}
 
 Find articles from the {time_desc} from these wedding and event industry sources.
+Prioritize articles useful to professional wedding planners and coordinators.
 Return results with title, url, publisher, published_date, and summary.""",
 
                 # Query 2: Site-specific with broader topic
-                f"""Search for: ({site_query}) wedding venue business news
+                f"""Search for: ({site_query}) wedding planner business news
 
-Find business news from the {time_desc} about wedding venues or event spaces.
+Find business news from the {time_desc} relevant to professional wedding planners and coordinators (the business of wedding planning, couples' behavior, vendors, pricing, tools).
+Do NOT return articles centered on venue operations or running a venue.
 Return results with title, url, publisher, published_date, and summary.""",
 
                 # Query 3: Fallback without site restriction
-                f"""Search for wedding venue industry news from trade publications.
+                f"""Search for wedding planning industry news from trade publications, relevant to professional wedding planners and coordinators.
 
 Find articles from the {time_desc} about: {query}
-Focus on business insights, trends, and industry analysis.
+Focus on business insights, trends, and industry analysis for wedding planners.
+Do NOT return articles centered on venue operations or running a venue.
 Return results with title, url, publisher, published_date, and summary."""
             ]
         else:
             queries = [
-                f"""Search for wedding venue industry news.
+                f"""Search for wedding planning industry news relevant to professional wedding planners and coordinators.
 Find articles from the {time_desc} about: {query}
+Do NOT return articles centered on venue operations or running a venue.
 Return results with title, url, publisher, published_date, and summary."""
             ]
 
@@ -3321,8 +3325,8 @@ Return results with title, url, publisher, published_date, and summary."""
         # Query summaries for UI display
         query_summaries = [
             f"1. Site-specific: {query} from {', '.join(sites[:3])}...",
-            "2. Broader: wedding venue business news from sites",
-            "3. Fallback: wedding venue industry news (any source)"
+            "2. Broader: wedding planner business news from sites",
+            "3. Fallback: wedding planning industry news (any source)"
         ]
 
         return jsonify({
@@ -3367,17 +3371,19 @@ Article {i+1}:
 - Snippet: {r.get('snippet', r.get('description', ''))[:400]}
 """
 
-        prompt = f"""You are a newsletter editor for wedding venue owners. The user searched for: "{user_query}"
+        prompt = f"""You are a newsletter editor for Planner Pulse, a newsletter read entirely by professional wedding planners and coordinators. The user searched for: "{user_query}"
 
-Analyze these articles and surface the most interesting story angles for a venue newsletter.
+Analyze these articles and surface the most interesting story angles for a wedding planner newsletter.
+
+AUDIENCE RULE: Every angle, headline, and takeaway must be written from the wedding PLANNER's point of view - their planning business, their clients (couples), and the vendors they hire. Never write from a venue owner's point of view (no "your venue", "your space", "your bookings"). If an article is about venues, frame it as what planners should know when sourcing, booking, or advising clients on venues.
 
 Here are the articles:
 {results_text}
 
 For EACH article, provide:
-1. story_angle: A compelling newsletter story angle (1-2 sentences) - what's the interesting hook for venue owners?
-2. headline: A catchy headline (5-10 words) that would grab a venue owner's attention
-3. why_it_matters: One sentence on why venue owners should care about this
+1. story_angle: A compelling newsletter story angle (1-2 sentences) - what's the interesting hook for wedding planners?
+2. headline: A catchy headline (5-10 words) that would grab a wedding planner's attention
+3. why_it_matters: One sentence on why wedding planners should care about this
 4. content_type: One of [trend, tip, news, insight, case_study]
 
 Return a JSON array with exactly {len(results)} objects:
@@ -3387,10 +3393,10 @@ Return a JSON array with exactly {len(results)} objects:
 ]
 
 Guidelines:
-- Focus on actionable insights venue owners can use
+- Focus on actionable insights wedding planners can use
 - Look for data points, trends, or tips that can be turned into content
 - Headlines should be specific and engaging (not generic)
-- Story angles should suggest how to write about this for venue audiences
+- Story angles should suggest how to write about this for a wedding planner audience
 
 Return ONLY the JSON array, no other text."""
 
@@ -3449,9 +3455,9 @@ def search_all_signals(time_window: str = '30d', exclude_urls: list = None) -> l
         'food_costs': 'US food prices grocery costs inflation catering restaurants America recent news',
         'labor': 'US hospitality staffing shortage wages hiring event industry America recent',
         'travel': 'US airline hotel travel prices tourism hospitality trends America recent',
-        'weather': 'US weather forecast climate events outdoor venues America seasonal',
+        'weather': 'US weather forecast climate events outdoor weddings events America seasonal',
         'economic': 'US consumer spending economy inflation wedding industry America market',
-        'real_estate': 'US commercial real estate property prices venue lease rates America recent',
+        'real_estate': 'US wedding venue rental prices availability booking costs for couples America recent',
         'energy': 'US energy electricity utility costs business commercial rates America recent',
         'vendors': 'US wedding vendor prices florist catering rental equipment DJ entertainment costs America'
     }
@@ -3523,18 +3529,20 @@ Result {i+1}:
 - Snippet: {r.get('description', r.get('snippet', ''))[:400]}
 """
 
-        prompt = f"""You are analyzing news articles for a wedding venue industry newsletter.
+        prompt = f"""You are analyzing news articles for Planner Pulse, a newsletter read entirely by professional wedding planners and coordinators.
 
-For each article, determine its impact on event venues (wedding venues, event spaces, catering businesses).
+For each article, determine its impact on wedding planners: their planning businesses, their clients' (couples') budgets and decisions, and the vendors they hire (caterers, florists, rentals, venues, entertainment).
+
+AUDIENCE RULE: Write every headline and takeaway from the wedding PLANNER's point of view. Never write from a venue owner's point of view (no "your venue", "your space", "your bookings", "your menu"). If an article is about venue, catering, or staffing costs, frame it as what it means for the quotes planners will see, client budgets, and vendor contracts.
 
 Here are the articles:
 {results_text}
 
 For EACH article, provide:
-1. headline: A newsletter-ready headline (5-12 words, actionable for venue owners)
+1. headline: A newsletter-ready headline (5-12 words, actionable for wedding planners)
 2. impact: HIGH (immediate action needed), MEDIUM (worth monitoring), or LOW (FYI only)
 3. signals: Array of affected categories from [food_costs, labor, travel, weather, economic, real_estate, energy, vendors]
-4. so_what: One sentence explaining what venue owners should do about this
+4. so_what: One sentence explaining what wedding planners should do about this (for their business or their clients)
 
 Return a JSON array with exactly {len(results)} objects:
 [
@@ -3546,7 +3554,7 @@ Guidelines:
 - HIGH impact: price increases >5%, labor shortages, severe weather, policy changes
 - MEDIUM impact: emerging trends, gradual shifts, industry forecasts
 - LOW impact: general news, minor fluctuations, informational content
-- Headlines should be specific with data when available (e.g., "Grocery Prices Up 4.7% - Catering Costs to Follow")
+- Headlines should be specific with data when available (e.g., "Grocery Prices Up 4.7% - Expect Higher Catering Quotes")
 
 Return ONLY the JSON array, no other text."""
 
@@ -3677,7 +3685,9 @@ Result {i+1}:
 - Raw snippet: {r.get('snippet', '')[:500]}
 """
 
-        prompt = f"""You are analyzing research findings for a wedding venue newsletter. The user searched for: "{original_query}"
+        prompt = f"""You are analyzing research findings for Planner Pulse, a newsletter read entirely by professional wedding planners and coordinators. The user searched for: "{original_query}"
+
+AUDIENCE RULE: Write every headline and takeaway from the wedding PLANNER's point of view - their planning business, their clients (couples), and the vendors they hire. Never write from a venue owner's point of view (no "your venue", "your space", "your bookings"). If a finding is about venues, frame it as what planners should know when sourcing, booking, or advising clients on venues.
 
 Here are research findings to transform into newsletter-ready content:
 {results_text}
@@ -3685,7 +3695,7 @@ Here are research findings to transform into newsletter-ready content:
 For EACH result, extract/generate:
 1. headline: A compelling newsletter headline (5-12 words, specific and actionable)
 2. industry_data: The key statistic, fact, or data point from this article (1-2 sentences). Extract actual numbers/percentages when available.
-3. so_what: What should venue owners DO with this information? (1 actionable sentence)
+3. so_what: What should wedding planners DO with this information? (1 actionable sentence)
 4. impact: HIGH (immediate action needed), MEDIUM (worth monitoring), or LOW (FYI only)
 
 Return a JSON array with exactly {len(results)} objects:
@@ -3698,7 +3708,7 @@ Guidelines:
 - Headlines should be specific with data when available (e.g., "Wedding Costs Up 8% - Couples Seeking Value Packages")
 - industry_data should contain the actual facts/stats from the article, not commentary
 - so_what should be a specific action: "Review your...", "Consider adding...", "Update your..."
-- HIGH impact: significant price changes, labor issues, policy changes affecting venues
+- HIGH impact: significant price changes, labor issues, policy changes affecting wedding planners or their clients
 - MEDIUM impact: emerging trends, forecasts, industry shifts
 - LOW impact: general news, minor updates
 
@@ -3755,7 +3765,7 @@ def search_perplexity_v2():
     """
     try:
         data = request.json
-        query = data.get('query', 'wedding venue industry news trends')
+        query = data.get('query', 'wedding planner industry news trends')
         time_window = data.get('time_window', '30d')  # 7d, 30d, 90d
         geography = data.get('geography', '')  # optional
         exclude_urls = data.get('exclude_urls', [])
@@ -4899,7 +4909,7 @@ def track_selection():
 
 if __name__ == '__main__':
     print("=" * 80)
-    print("VENUE NEWSLETTER GENERATOR - Demo API Server")
+    print("PLANNER PULSE NEWSLETTER GENERATOR - API Server")
     print("=" * 80)
     print(f"\nStarting server...")
     print(f"Demo will be available at: http://localhost:5000")

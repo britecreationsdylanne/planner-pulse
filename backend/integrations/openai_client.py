@@ -282,7 +282,7 @@ class OpenAIClient:
         Returns:
             Complete section content
         """
-        system_prompt = f"""You are a professional content writer for wedding venue marketing.
+        system_prompt = f"""You are a professional content writer for a newsletter read by professional wedding planners and coordinators.
 
 BRAND VOICE:
 - Tone: {brand_voice.get('tone')}
