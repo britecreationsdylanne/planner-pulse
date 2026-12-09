@@ -120,6 +120,7 @@ Return your findings as a JSON array with this structure:
 Important:
 - Only include results with REAL, verifiable URLs from the {time_context}
 - Focus on actionable insights for wedding planning businesses; skip articles that are only about operating or managing a venue
+- UNITED STATES ONLY: every result must be about the US wedding market (US couples, vendors, data, dollars). Do not include articles focused on the UK, Canada, Australia, India, or any other country
 - Include specific data points and statistics when available
 - Prefer open-access trade publications and press releases over paywalled mainstream media
 - AVOID these paywalled sources: wsj.com, bloomberg.com, nytimes.com, ft.com, businessinsider.com, washingtonpost.com, economist.com, barrons.com, thetimes.co.uk, telegraph.co.uk
@@ -545,6 +546,7 @@ Include:
 - Couple/consumer behavior insights
 - Vendor, pricing, and planning-technology developments
 
-{"Geographic focus: " + geography if geography else "Consider US market primarily."}
+{"Geographic focus: " + geography + " (United States only)." if geography else "Geographic focus: United States only."}
+Only include articles about the US wedding market, from US-based publishers or clearly covering US couples, vendors, and data. Exclude articles focused on the UK, Canada, Australia, India, or any other country.
 """
         return self.search(query, time_window, geography, max_results=8)

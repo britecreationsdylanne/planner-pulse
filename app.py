@@ -3165,6 +3165,67 @@ def filter_by_recency(results: list, time_window: str = '30d', verify: bool = Tr
     return kept
 
 
+# Shared rules for the planner-facing takeaway line on every research card
+# (ACTION / WHY IT MATTERS). Keeps the three analysis prompts consistent.
+PLANNER_TAKEAWAY_RULES = """HOW TO WRITE THE PLANNER TAKEAWAY (so_what / why_it_matters):
+- Speak directly to the reader as a wedding planner, using "you" / "your clients" / "your couples".
+- Name the specific part of a planner's job it touches: client budgets, proposals and packages, your own pricing, vendor recommendations and contracts, timelines and day-of logistics, backup plans, design direction, or marketing your planning business.
+- Start with a concrete verb and say exactly what to do (e.g. "Pad catering line items by 5% in 2027 proposals", "Add a rain-plan clause to your vendor contracts", "Pitch weekday dates to budget-conscious couples").
+- Tie it to the specific fact in the article. Include the number when there is one.
+- One sentence, under 30 words. No filler.
+
+BAD (generic, could be for anyone): "Monitor this trend for potential business impact." / "Stay informed about rising costs." / "Consider how this affects your business."
+BAD (venue owner voice): "Update your venue's pricing packages." / "Promote your space for micro-weddings."
+GOOD: "Warn clients now that floral quotes are running 10-15% higher and lock in florist contracts before peak-season pricing hits."
+GOOD: "Build a 40-guest micro-wedding package with a trimmed vendor team to catch couples cutting their guest lists."
+"""
+
+
+def run_enrichment_json(prompt: str, model_id: str, max_tokens_param: str, temperature: float, label: str):
+    """Run a research-analysis prompt and return the parsed JSON array.
+
+    GPT-5.x reasoning models spend the completion budget on hidden reasoning
+    first; with a 2000-token cap they returned an EMPTY message, json.loads('')
+    raised, and every card silently fell back to the same canned line. So: give
+    a large budget, and if the reply is still empty/unparseable, retry once on a
+    non-reasoning fallback model before giving up.
+    """
+    attempts = [(model_id, max_tokens_param, 16000), ('gpt-4.1', 'max_tokens', 4000)]
+    last_error = None
+    for attempt_model, tokens_param, budget in attempts:
+        try:
+            api_params = {
+                "model": attempt_model,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": temperature,
+            }
+            api_params[tokens_param] = budget
+            response = openai_client.create_chat_completion(**api_params)
+            content = (response.choices[0].message.content or "").strip()
+            if not content:
+                finish = getattr(response.choices[0], 'finish_reason', '?')
+                raise ValueError(f"empty reply from {attempt_model} (finish_reason={finish})")
+            if content.startswith("```"):
+                content = re.sub(r"^```[a-zA-Z]*\n", "", content)
+                content = re.sub(r"\n```$", "", content).strip()
+            try:
+                parsed = json.loads(content)
+            except json.JSONDecodeError:
+                start, end = content.find('['), content.rfind(']')
+                if start == -1 or end <= start:
+                    raise
+                parsed = json.loads(content[start:end + 1])
+            if isinstance(parsed, dict):
+                parsed = parsed.get('results', parsed.get('articles', []))
+            if not isinstance(parsed, list) or not parsed:
+                raise ValueError(f"no JSON array in reply from {attempt_model}")
+            return parsed
+        except Exception as e:
+            last_error = e
+            print(f"[{label}] analysis attempt on {attempt_model} failed: {e}")
+    raise last_error
+
+
 def transform_to_shared_schema(results, source_card):
     """Transform search results to shared schema used by all 4 cards"""
     transformed = []
@@ -3176,6 +3237,8 @@ def transform_to_shared_schema(results, source_card):
             'published_at': r.get('published_date', r.get('age', '')),
             'snippet': r.get('description', ''),
             'venue_implications': r.get('venue_implications', ''),
+            # Frontend reads planner_implications; venue_implications kept for old data
+            'planner_implications': r.get('planner_implications', r.get('venue_implications', '')),
             'category': r.get('category', 'general'),
             'source_card': source_card
         })
@@ -3381,9 +3444,11 @@ Here are the articles:
 {results_text}
 
 For EACH article, provide:
-1. story_angle: A compelling newsletter story angle (1-2 sentences) - what's the interesting hook for wedding planners?
+1. story_angle: What the article actually says, in 1-2 plain sentences with its most specific fact or number, followed by the hook for wedding planners
 2. headline: A catchy headline (5-10 words) that would grab a wedding planner's attention
-3. why_it_matters: One sentence on why wedding planners should care about this
+3. why_it_matters: One sentence telling wedding planners what this means for them and what to do (see rules below)
+
+{PLANNER_TAKEAWAY_RULES}
 4. content_type: One of [trend, tip, news, insight, case_study]
 
 Return a JSON array with exactly {len(results)} objects:
@@ -3400,24 +3465,7 @@ Guidelines:
 
 Return ONLY the JSON array, no other text."""
 
-        # Build API call with correct parameter name based on model
-        api_params = {
-            "model": model_id,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.4,
-        }
-        api_params[max_tokens_param] = 2000
-
-        response = openai_client.create_chat_completion(**api_params)
-
-        content = response.choices[0].message.content.strip()
-
-        # Parse JSON response
-        if content.startswith("```"):
-            content = re.sub(r"^```[a-zA-Z]*\n", "", content)
-            content = re.sub(r"\n```$", "", content).strip()
-
-        enriched = json.loads(content)
+        enriched = run_enrichment_json(prompt, model_id, max_tokens_param, 0.4, 'Source Explorer')
 
         # Merge enriched data back into results
         for i, r in enumerate(results):
@@ -3428,6 +3476,7 @@ Return ONLY the JSON array, no other text."""
                 r['content_type'] = enriched[i].get('content_type', 'insight')
                 # Update venue_implications with the why_it_matters
                 r['venue_implications'] = enriched[i].get('why_it_matters', r.get('venue_implications', ''))
+                r['planner_implications'] = r['venue_implications']
 
         print(f"[Source Explorer] GPT story analysis complete - enriched {len(results)} results")
         return results
@@ -3542,7 +3591,9 @@ For EACH article, provide:
 1. headline: A newsletter-ready headline (5-12 words, actionable for wedding planners)
 2. impact: HIGH (immediate action needed), MEDIUM (worth monitoring), or LOW (FYI only)
 3. signals: Array of affected categories from [food_costs, labor, travel, weather, economic, real_estate, energy, vendors]
-4. so_what: One sentence explaining what wedding planners should do about this (for their business or their clients)
+4. so_what: One sentence telling wedding planners exactly what to do about this (see rules below)
+
+{PLANNER_TAKEAWAY_RULES}
 
 Return a JSON array with exactly {len(results)} objects:
 [
@@ -3558,24 +3609,7 @@ Guidelines:
 
 Return ONLY the JSON array, no other text."""
 
-        # Build API call with correct parameter name based on model
-        api_params = {
-            "model": model_id,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.3,
-        }
-        api_params[max_tokens_param] = 2000
-
-        response = openai_client.create_chat_completion(**api_params)
-
-        content = response.choices[0].message.content.strip()
-
-        # Parse JSON response
-        if content.startswith("```"):
-            content = re.sub(r"^```[a-zA-Z]*\n", "", content)
-            content = re.sub(r"\n```$", "", content).strip()
-
-        enriched = json.loads(content)
+        enriched = run_enrichment_json(prompt, model_id, max_tokens_param, 0.3, 'Insight Builder')
 
         # Merge enriched data back into results
         for i, r in enumerate(results):
@@ -3601,7 +3635,7 @@ Return ONLY the JSON array, no other text."""
             r['headline'] = r.get('title', 'Industry Update')
             r['impact'] = 'MEDIUM'
             r['signals'] = [r.get('signal_source', 'economic')]
-            r['so_what'] = 'Monitor this trend for potential business impact.'
+            r['so_what'] = 'Check how this could affect your clients\' budgets and vendor quotes.'
         return results
 
 
@@ -3640,6 +3674,7 @@ def search_insights_v2():
                 result['signals'] = enriched.get('signals', [])
                 result['so_what'] = enriched.get('so_what', '')
                 result['venue_implications'] = enriched.get('so_what', '')  # Also set as venue_implications
+                result['planner_implications'] = enriched.get('so_what', '')
 
         signals_searched = ['food_costs', 'labor', 'travel', 'weather', 'economic', 'real_estate', 'energy', 'vendors']
 
@@ -3695,8 +3730,10 @@ Here are research findings to transform into newsletter-ready content:
 For EACH result, extract/generate:
 1. headline: A compelling newsletter headline (5-12 words, specific and actionable)
 2. industry_data: The key statistic, fact, or data point from this article (1-2 sentences). Extract actual numbers/percentages when available.
-3. so_what: What should wedding planners DO with this information? (1 actionable sentence)
+3. so_what: What should wedding planners DO with this information? (1 sentence, see rules below)
 4. impact: HIGH (immediate action needed), MEDIUM (worth monitoring), or LOW (FYI only)
+
+{PLANNER_TAKEAWAY_RULES}
 
 Return a JSON array with exactly {len(results)} objects:
 [
@@ -3707,31 +3744,13 @@ Return a JSON array with exactly {len(results)} objects:
 Guidelines:
 - Headlines should be specific with data when available (e.g., "Wedding Costs Up 8% - Couples Seeking Value Packages")
 - industry_data should contain the actual facts/stats from the article, not commentary
-- so_what should be a specific action: "Review your...", "Consider adding...", "Update your..."
 - HIGH impact: significant price changes, labor issues, policy changes affecting wedding planners or their clients
 - MEDIUM impact: emerging trends, forecasts, industry shifts
 - LOW impact: general news, minor updates
 
 Return ONLY the JSON array, no other text."""
 
-        # Build API call with correct parameter name based on model
-        api_params = {
-            "model": model_id,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.3,
-        }
-        api_params[max_tokens_param] = 2000
-
-        response = openai_client.create_chat_completion(**api_params)
-
-        content = response.choices[0].message.content.strip()
-
-        # Parse the JSON response
-        if content.startswith("```"):
-            content = re.sub(r"^```[a-zA-Z]*\n", "", content)
-            content = re.sub(r"\n```$", "", content).strip()
-
-        enriched = json.loads(content)
+        enriched = run_enrichment_json(prompt, model_id, max_tokens_param, 0.3, 'LLM Enrichment')
 
         # Merge enriched data back into results
         for i, r in enumerate(results):
@@ -3740,6 +3759,7 @@ Return ONLY the JSON array, no other text."""
                 r['title'] = r['headline']  # Use headline as title too
                 r['industry_data'] = enriched[i].get('industry_data', r.get('snippet', ''))
                 r['so_what'] = enriched[i].get('so_what', r.get('venue_implications', ''))
+                r['planner_implications'] = r['so_what']
                 r['impact'] = enriched[i].get('impact', 'MEDIUM')
                 # Keep snippet for backwards compatibility
                 r['snippet'] = r['industry_data']

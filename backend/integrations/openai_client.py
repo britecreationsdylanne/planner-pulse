@@ -369,6 +369,13 @@ No extra keys. No commentary outside JSON."""
 Return at least 25 candidate results if possible (we will dedupe/trim to {max_results} in code).
 No extra keys. No commentary outside JSON."""
 
+            # Audience is US wedding planners: keep every search on the US market.
+            full_prompt += ("\n\nGEOGRAPHY (REQUIRED): Only return articles about the United States "
+                            "wedding market, from US-based publishers or clearly covering US couples, "
+                            "US vendors, and US data (prices in US dollars). Exclude articles focused on "
+                            "the UK, Canada, Australia, India, or any other country, including "
+                            "country-specific editions of global sites (e.g. .co.uk, .com.au, .ca, .in).")
+
             # Force machine-readable output: many web-search replies prepend prose
             # ("Here are 25 articles...") which breaks JSON parsing.
             full_prompt += ("\n\nCRITICAL: Respond with ONLY a raw JSON array. "
@@ -689,7 +696,7 @@ Each item must include:
 - url (string)
 - publisher (string)
 - published_date (string in YYYY-MM-DD OR null if not available)
-- summary (1-2 sentences, written for a wedding planner, include why it matters / action angle)
+- summary (exactly 2 sentences. Sentence 1: what the article reports, with its most specific fact or number. Sentence 2: must begin "For planners:" and say concretely what it means for a wedding planner's clients, vendors, pricing, or workflow and what to do about it. Never write from a venue owner's point of view.)
 
 Section-specific guidance:
 Look for real news (announcements, reports, market updates, platform changes, regulatory changes)
@@ -732,7 +739,7 @@ Each item must include:
 - url (string)
 - publisher (string)
 - published_date (string in YYYY-MM-DD OR null if not available)
-- summary (1-2 sentences, written for a wedding planner, include clear "how to use this" takeaway)
+- summary (exactly 2 sentences. Sentence 1: the specific tip or advice the article gives. Sentence 2: must begin "For planners:" and say concretely how a wedding planner can use it with clients, vendors, or in their own business this month. Never write from a venue owner's point of view.)
 
 Section-specific guidance:
 Look for actionable advice, best practices, how-to guides, and strategic tips
@@ -773,7 +780,7 @@ Each item must include:
 - url (string)
 - publisher (string)
 - published_date (string in YYYY-MM-DD OR null if not available)
-- summary (1-2 sentences, written for a wedding planner, explain why this trend matters and how to incorporate it for clients)
+- summary (exactly 2 sentences. Sentence 1: what the trend is, with specific details like colors, materials, or styles. Sentence 2: must begin "For planners:" and say concretely how a wedding planner can propose or source it for clients. Never write from a venue owner's point of view.)
 
 Section-specific guidance:
 Look for trend forecasts, style guides, design inspiration, and industry predictions
